@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESCUNI - Generador de Etiquetas Moodle</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Colores corporativos - https://ticescuni.github.io/guiademarca/ */
+            --azul-principal: #26B2DD;   /* PANTONE 298C */
+            --azul-oscuro: #3A445D;      /* PANTONE 7546C */
+            --purpura: #B47EB3;          /* Secundario */
+            --verde: #1EF0A3;            /* Secundario */
+            --rosa: #FFD5FF;             /* Secundario */
+            --naranja: #FFC56F;          /* Secundario */
+
+            /* Derivados */
+            --azul-claro: #E8F6FB;
+            --azul-hover: #1E9AC5;
+
+            /* Neutros */
+            --fondo: #f8fafc;
+            --superficie: #ffffff;
+            --borde: #e2e8f0;
+            --borde-suave: #e2e6ed;
+            --texto: #0f172a;
+            --texto-sec: #64748b;
+            --placeholder: #cbd5e1;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--fondo);
+            color: var(--texto);
+            min-height: 100vh;
+        }
+
+        /* ── Header ── */
+        .app-header {
+            background: var(--superficie);
+            border-bottom: 1px solid var(--borde);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .app-header img { height: 32px; }
+        .app-header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--azul-principal);
+        }
+        .app-header span {
+            font-size: 14px;
+            color: var(--texto-sec);
+            margin-left: 8px;
+        }
+
+        /* ── Layout ── */
+        .app-container {
+            max-width: 100%;
+            margin: 0;
+            padding: 0 16px 16px 0;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 16px;
+        }
+
+        /* ── Panel lateral ── */
+        .panel {
+            background: var(--superficie);
+            border-radius: 0 0 12px 0;
+            border: 1px solid var(--borde);
+            border-left: none;
+            padding: 14px 16px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .panel-sticky {
+            position: sticky;
+            top: 0;
+            max-height: 100vh;
+            overflow-y: auto;
+            scrollbar-width: thin;
+        }
+        .panel-sticky::-webkit-scrollbar { width: 4px; }
+        .panel-sticky::-webkit-scrollbar-thumb { background: var(--placeholder); border-radius: 2px; }
+
+        .section-header {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--azul-oscuro);
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid var(--azul-principal);
+        }
+        .section-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--azul-oscuro);
+            margin-bottom: 5px;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ── Formulario ── */
+        .form-group { margin-bottom: 10px; }
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--azul-oscuro);
+            margin-bottom: 3px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 7px 10px;
+            border-radius: 6px;
+            border: 1.5px solid var(--placeholder);
+            outline: none;
+            font-family: 'Poppins', sans-serif;
+            font-size: 12px;
+            color: var(--texto);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--azul-principal);
+            box-shadow: 0 0 0 2px rgba(38,178,221,0.15);
+        }
+        .form-group select {
+            cursor: pointer;
+            appearance: none;
+            background: white url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%233A445D' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center;
+            padding-right: 28px;
+        }
+        .form-group textarea { resize: vertical; min-height: 60px; }
+        .form-group input[type="color"] {
+            height: 32px;
+            padding: 3px;
+            cursor: pointer;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        /* ── Color field custom ── */
+        .color-field {
+            margin-bottom: 8px;
+        }
+        .color-field > label {
+            display: block;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--azul-oscuro);
+            margin-bottom: 3px;
+        }
+        .color-field-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .color-swatch-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 5px;
+            border: 1.5px solid var(--borde);
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.15s;
+            padding: 0;
+            position: relative;
+        }
+        .color-swatch-btn:hover {
+            transform: scale(1.12);
+            border-color: var(--azul-oscuro);
+        }
+        .color-swatch-btn.active-swatch {
+            border-color: var(--azul-principal);
+            box-shadow: 0 0 0 2px rgba(38,178,221,0.3);
+        }
+        .color-hex-input {
+            width: 76px;
+            padding: 5px 7px;
+            border-radius: 6px;
+            border: 1.5px solid var(--placeholder);
+            outline: none;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 11px;
+            color: var(--texto);
+            text-transform: uppercase;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .color-hex-input:focus {
+            border-color: var(--azul-principal);
+            box-shadow: 0 0 0 2px rgba(38,178,221,0.15);
+        }
+        .color-preview-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            border: 1.5px solid var(--borde);
+            flex-shrink: 0;
+            cursor: pointer;
+            position: relative;
+        }
+        .color-preview-dot input[type="color"] {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            border: none;
+            padding: 0;
+        }
+        .color-swatches-row {
+            display: flex;
+            gap: 3px;
+            align-items: center;
+        }
+        .color-swatches-row .color-swatch-btn {
+            width: 18px;
+            height: 18px;
+            border-radius: 3px;
+            border-width: 1.5px;
+        }
+
+        /* ── Plantillas ── */
+        .templates-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+        .template-btn {
+            padding: 6px 5px;
+            border-radius: 6px;
+            border: 1.5px solid var(--borde);
+            background: var(--superficie);
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--azul-oscuro);
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .template-btn:hover {
+            border-color: var(--azul-principal);
+            background: var(--azul-claro);
+        }
+        .template-btn.active {
+            border-color: var(--azul-principal);
+            background: var(--azul-principal);
+            color: white;
+        }
+        .template-btn .icon { font-size: 14px; display: block; margin-bottom: 2px; }
+
+        /* ── Botones ── */
+        .btn-primary {
+            background: var(--azul-principal);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            font-size: 12px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+            width: 100%;
+        }
+        .btn-primary:hover {
+            background: var(--azul-hover);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.12);
+        }
+        .btn-secondary {
+            background: var(--superficie);
+            color: var(--azul-principal);
+            padding: 7px 16px;
+            border-radius: 6px;
+            border: 1.5px solid var(--azul-principal);
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+        .btn-secondary:hover { background: var(--azul-claro); }
+        .btn-group {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        /* ── Vista previa ── */
+        .preview-area {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .preview-box {
+            background: var(--superficie);
+            border-radius: 12px;
+            border: 1px solid var(--borde);
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background: var(--azul-claro);
+            border-bottom: 1px solid var(--borde);
+        }
+        .preview-header h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--azul-oscuro);
+        }
+        .preview-content {
+            padding: 32px;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+        }
+        .preview-content.moodle-bg { background: #f5f5f5; }
+
+        /* ── Codigo HTML ── */
+        .code-toolbar {
+            display: flex;
+            justify-content: flex-end;
+            padding: 8px 12px;
+            background: #2d3448;
+            border-radius: 0;
+        }
+        .code-box {
+            background: var(--azul-oscuro);
+            border-radius: 0 0 12px 12px;
+        }
+        .code-box pre {
+            color: #e2e8f0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 16px 20px;
+            margin: 0;
+        }
+        .copy-btn {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: none;
+            padding: 5px 14px;
+            border-radius: 6px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .copy-btn:hover { background: rgba(255,255,255,0.25); }
+        .copy-btn.copied { background: var(--verde); color: var(--azul-oscuro); }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.success {
+            background: rgba(30,240,163,0.15);
+            border: 1px solid var(--verde);
+            color: #1e293b;
+        }
+
+        /* ── Divider ── */
+        .divider { height: 1px; background: var(--borde); margin: 10px 0; }
+
+        /* ── Toggle ── */
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 0;
+        }
+        .toggle-row label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--azul-oscuro);
+            margin: 0;
+        }
+        .toggle { position: relative; width: 44px; height: 24px; }
+        .toggle input { opacity: 0; width: 0; height: 0; }
+        .toggle .slider {
+            position: absolute; inset: 0;
+            background: var(--placeholder);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .toggle .slider::before {
+            content: '';
+            position: absolute;
+            width: 18px; height: 18px;
+            background: white;
+            border-radius: 50%;
+            top: 3px; left: 3px;
+            transition: transform 0.2s;
+        }
+        .toggle input:checked + .slider { background: var(--azul-principal); }
+        .toggle input:checked + .slider::before { transform: translateX(20px); }
+
+        /* ── Tabs ── */
+        .tab-btn {
+            padding: 8px 16px;
+            background: none;
+            border: none;
+            font-family: 'Poppins', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--texto-sec);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+        }
+        .tab-btn:hover { color: var(--azul-principal); }
+        .tab-btn.active {
+            color: var(--azul-principal);
+            border-bottom-color: var(--azul-principal);
+        }
+
+        /* ── Jerarquia visual ── */
+        .heading-preview {
+            margin-top: 5px;
+            padding: 6px 10px;
+            background: var(--fondo);
+            border-radius: 6px;
+            border: 1px dashed var(--borde);
+        }
+
+        /* ── Selector de iconos ── */
+        .icon-picker-wrapper {
+            position: relative;
+        }
+        .icon-picker-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1.5px solid var(--placeholder);
+            background: white;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 12px;
+            color: var(--texto);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .icon-picker-trigger:hover { border-color: var(--azul-principal); }
+        .icon-picker-trigger.open {
+            border-color: var(--azul-principal);
+            box-shadow: 0 0 0 3px rgba(38,178,221,0.15);
+        }
+        .icon-picker-trigger .selected-icon {
+            font-size: 18px;
+            line-height: 1;
+            min-width: 22px;
+            text-align: center;
+        }
+        .icon-picker-trigger .trigger-label {
+            flex: 1;
+            color: var(--texto-sec);
+            font-size: 11px;
+        }
+        .icon-picker-trigger .trigger-label.has-value { color: var(--texto); }
+        .icon-picker-trigger .clear-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--fondo);
+            border: 1px solid var(--borde);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: var(--texto-sec);
+            cursor: pointer;
+            transition: all 0.15s;
+            line-height: 1;
+        }
+        .icon-picker-trigger .clear-icon:hover {
+            background: var(--azul-claro);
+            border-color: var(--azul-principal);
+            color: var(--azul-principal);
+        }
+        .icon-picker-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: var(--superficie);
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+            z-index: 100;
+            max-height: 320px;
+            overflow: hidden;
+        }
+        .icon-picker-dropdown.open { display: block; }
+        .icon-picker-search {
+            width: 100%;
+            padding: 10px 14px;
+            border: none;
+            border-bottom: 1px solid var(--borde);
+            font-family: 'Poppins', sans-serif;
+            font-size: 13px;
+            outline: none;
+            color: var(--texto);
+        }
+        .icon-picker-search::placeholder { color: var(--placeholder); }
+        .icon-picker-categories {
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid var(--borde);
+            overflow-x: auto;
+            padding: 0 4px;
+        }
+        .icon-cat-btn {
+            padding: 6px 10px;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.15s;
+            flex-shrink: 0;
+            margin-bottom: -1px;
+        }
+        .icon-cat-btn:hover { background: var(--fondo); }
+        .icon-cat-btn.active { border-bottom-color: var(--azul-principal); background: var(--azul-claro); }
+        .icon-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 2px;
+            padding: 8px;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+        .icon-option {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            aspect-ratio: 1;
+            font-size: 20px;
+            border-radius: 8px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            transition: all 0.12s;
+        }
+        .icon-option:hover {
+            background: var(--azul-claro);
+            transform: scale(1.15);
+        }
+        .icon-picker-grid .cat-label {
+            grid-column: 1 / -1;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--texto-sec);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 8px 4px 4px;
+        }
+        .icon-picker-grid .cat-label:first-child { padding-top: 2px; }
+
+        /* ── Responsive ── */
+        @media (max-width: 860px) {
+            .app-container { grid-template-columns: 1fr; padding: 16px; }
+            .panel { border-left: 1px solid var(--borde); border-radius: 12px; }
+            .panel-sticky { position: static; max-height: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="app-header">
+    <img src="https://www.escuni.es/wp-content/uploads/2025/09/HorizontalPANTONE@4x.png" alt="ESCUNI" style="height:36px;">
+    <div style="width:1px;height:24px;background:var(--borde);margin:0 4px;"></div>
+    <h1>Generador de Etiquetas Moodle</h1>
+</header>
+
+<!-- Main -->
+<div class="app-container">
+
+    <!-- Panel de configuracion -->
+    <aside class="panel panel-sticky">
+        <h2 class="section-header">Configuracion</h2>
+
+        <!-- Plantillas rapidas -->
+        <span class="section-label">Plantilla</span>
+        <div class="templates-grid">
+            <button class="template-btn active" onclick="applyTemplate('banner')" id="tpl-banner">
+                <span class="icon">🏷️</span>Banner seccion
+            </button>
+            <button class="template-btn" onclick="applyTemplate('info')" id="tpl-info">
+                <span class="icon">ℹ️</span>Caja informativa
+            </button>
+            <button class="template-btn" onclick="applyTemplate('alert')" id="tpl-alert">
+                <span class="icon">⚠️</span>Aviso importante
+            </button>
+            <button class="template-btn" onclick="applyTemplate('divider')" id="tpl-divider">
+                <span class="icon">➖</span>Separador
+            </button>
+            <button class="template-btn" onclick="applyTemplate('card')" id="tpl-card">
+                <span class="icon">📋</span>Tarjeta contenido
+            </button>
+            <button class="template-btn" onclick="applyTemplate('highlight')" id="tpl-highlight">
+                <span class="icon">✨</span>Destacado
+            </button>
+            <button class="template-btn" onclick="applyTemplate('steps')" id="tpl-steps">
+                <span class="icon">📌</span>Pasos / Lista
+            </button>
+            <button class="template-btn" onclick="applyTemplate('cta')" id="tpl-cta">
+                <span class="icon">🔗</span>Enlace CTA
+            </button>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Jerarquia de titulo -->
+        <span class="section-label">Jerarquia de titulo</span>
+        <div class="form-group">
+            <label>Nivel de encabezado</label>
+            <select id="inp-heading" onchange="updatePreview()">
+                <option value="h1">H1 — Titulo principal (28px, Bold) ⚠️ Evitar en Moodle</option>
+                <option value="h2" selected>H2 — Titulo de seccion (24px, Bold)</option>
+                <option value="h3">H3 — Subtema (20px, Semibold)</option>
+                <option value="h4">H4 — Apartado (16px, Semibold)</option>
+                <option value="p-big">Texto destacado (18px, Medium)</option>
+            </select>
+            <div class="heading-preview" id="heading-preview"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Contenido -->
+        <span class="section-label">Contenido</span>
+        <div class="form-group">
+            <label>Titulo</label>
+            <input type="text" id="inp-title" placeholder="Ej: Tema 1 - Introduccion" oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+            <label>Subtitulo (opcional)</label>
+            <input type="text" id="inp-subtitle" placeholder="Ej: Fundamentos de la materia" oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+            <label>Contenido / Descripcion</label>
+            <textarea id="inp-content" placeholder="Texto del cuerpo de la etiqueta...&#10;&#10;Usa listas:&#10;1. Primer punto&#10;2. Segundo punto&#10;- Viñeta libre" oninput="updatePreview()"></textarea>
+        </div>
+        <div class="form-group">
+            <label>URL de imagen (opcional)</label>
+            <input type="text" id="inp-image" placeholder="https://..." oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+            <label>URL del enlace CTA (opcional)</label>
+            <input type="text" id="inp-link" placeholder="https://..." oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+            <label>Texto del enlace</label>
+            <input type="text" id="inp-link-text" placeholder="Ver mas..." value="Ver mas" oninput="updatePreview()">
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Personalizacion colores -->
+        <span class="section-label">Colores</span>
+        <label style="font-size:10px;font-weight:400;color:var(--texto-sec);margin-bottom:6px;display:block;line-height:1.4;">Clic en swatch corporativo, escribe hex o usa el selector.</label>
+
+        <div class="color-field" id="cf-bg">
+            <label>Color fondo</label>
+            <div class="color-field-row">
+                <div class="color-preview-dot" id="dot-bg" style="background:#E8F6FB;">
+                    <input type="color" id="inp-bg" value="#E8F6FB" oninput="onNativeColorPick('bg')">
+                </div>
+                <input type="text" class="color-hex-input" id="hex-bg" value="#E8F6FB" oninput="onHexInput('bg')" maxlength="7" placeholder="#E8F6FB">
+                <div class="color-swatches-row" data-target="bg">
+                    <button class="color-swatch-btn" style="background:#26B2DD" onclick="applySwatchTo('bg','#26B2DD')" title="Azul"></button>
+                    <button class="color-swatch-btn" style="background:#3A445D" onclick="applySwatchTo('bg','#3A445D')" title="Oscuro"></button>
+                    <button class="color-swatch-btn" style="background:#B47EB3" onclick="applySwatchTo('bg','#B47EB3')" title="Purpura"></button>
+                    <button class="color-swatch-btn" style="background:#1EF0A3" onclick="applySwatchTo('bg','#1EF0A3')" title="Verde"></button>
+                    <button class="color-swatch-btn" style="background:#FFC56F" onclick="applySwatchTo('bg','#FFC56F')" title="Naranja"></button>
+                    <button class="color-swatch-btn" style="background:#FFD5FF" onclick="applySwatchTo('bg','#FFD5FF')" title="Rosa"></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="color-field" id="cf-accent">
+            <label>Color acento</label>
+            <div class="color-field-row">
+                <div class="color-preview-dot" id="dot-accent" style="background:#26B2DD;">
+                    <input type="color" id="inp-accent" value="#26B2DD" oninput="onNativeColorPick('accent')">
+                </div>
+                <input type="text" class="color-hex-input" id="hex-accent" value="#26B2DD" oninput="onHexInput('accent')" maxlength="7" placeholder="#26B2DD">
+                <div class="color-swatches-row" data-target="accent">
+                    <button class="color-swatch-btn" style="background:#26B2DD" onclick="applySwatchTo('accent','#26B2DD')" title="Azul"></button>
+                    <button class="color-swatch-btn" style="background:#3A445D" onclick="applySwatchTo('accent','#3A445D')" title="Oscuro"></button>
+                    <button class="color-swatch-btn" style="background:#B47EB3" onclick="applySwatchTo('accent','#B47EB3')" title="Purpura"></button>
+                    <button class="color-swatch-btn" style="background:#1EF0A3" onclick="applySwatchTo('accent','#1EF0A3')" title="Verde"></button>
+                    <button class="color-swatch-btn" style="background:#FFC56F" onclick="applySwatchTo('accent','#FFC56F')" title="Naranja"></button>
+                    <button class="color-swatch-btn" style="background:#FFD5FF" onclick="applySwatchTo('accent','#FFD5FF')" title="Rosa"></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="color-field" id="cf-title-color">
+            <label>Color titulo</label>
+            <div class="color-field-row">
+                <div class="color-preview-dot" id="dot-title-color" style="background:#3A445D;">
+                    <input type="color" id="inp-title-color" value="#3A445D" oninput="onNativeColorPick('title-color')">
+                </div>
+                <input type="text" class="color-hex-input" id="hex-title-color" value="#3A445D" oninput="onHexInput('title-color')" maxlength="7" placeholder="#3A445D">
+                <div class="color-swatches-row" data-target="title-color">
+                    <button class="color-swatch-btn" style="background:#26B2DD" onclick="applySwatchTo('title-color','#26B2DD')" title="Azul"></button>
+                    <button class="color-swatch-btn" style="background:#3A445D" onclick="applySwatchTo('title-color','#3A445D')" title="Oscuro"></button>
+                    <button class="color-swatch-btn" style="background:#B47EB3" onclick="applySwatchTo('title-color','#B47EB3')" title="Purpura"></button>
+                    <button class="color-swatch-btn" style="background:#1EF0A3" onclick="applySwatchTo('title-color','#1EF0A3')" title="Verde"></button>
+                    <button class="color-swatch-btn" style="background:#FFC56F" onclick="applySwatchTo('title-color','#FFC56F')" title="Naranja"></button>
+                    <button class="color-swatch-btn" style="background:#FFD5FF" onclick="applySwatchTo('title-color','#FFD5FF')" title="Rosa"></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="color-field" id="cf-text-color">
+            <label>Color texto</label>
+            <div class="color-field-row">
+                <div class="color-preview-dot" id="dot-text-color" style="background:#3A445D;">
+                    <input type="color" id="inp-text-color" value="#3A445D" oninput="onNativeColorPick('text-color')">
+                </div>
+                <input type="text" class="color-hex-input" id="hex-text-color" value="#3A445D" oninput="onHexInput('text-color')" maxlength="7" placeholder="#3A445D">
+                <div class="color-swatches-row" data-target="text-color">
+                    <button class="color-swatch-btn" style="background:#26B2DD" onclick="applySwatchTo('text-color','#26B2DD')" title="Azul"></button>
+                    <button class="color-swatch-btn" style="background:#3A445D" onclick="applySwatchTo('text-color','#3A445D')" title="Oscuro"></button>
+                    <button class="color-swatch-btn" style="background:#B47EB3" onclick="applySwatchTo('text-color','#B47EB3')" title="Purpura"></button>
+                    <button class="color-swatch-btn" style="background:#1EF0A3" onclick="applySwatchTo('text-color','#1EF0A3')" title="Verde"></button>
+                    <button class="color-swatch-btn" style="background:#FFC56F" onclick="applySwatchTo('text-color','#FFC56F')" title="Naranja"></button>
+                    <button class="color-swatch-btn" style="background:#FFD5FF" onclick="applySwatchTo('text-color','#FFD5FF')" title="Rosa"></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Icono</label>
+            <div class="icon-picker-wrapper" id="icon-picker">
+                <input type="hidden" id="inp-icon" value="">
+                <div class="icon-picker-trigger" onclick="toggleIconPicker()">
+                    <span class="selected-icon" id="icon-display">—</span>
+                    <span class="trigger-label" id="icon-label">Seleccionar icono...</span>
+                    <span class="clear-icon" onclick="clearIcon(event)" title="Quitar icono">&times;</span>
+                </div>
+                <div class="icon-picker-dropdown" id="icon-dropdown">
+                    <input type="text" class="icon-picker-search" id="icon-search" placeholder="Buscar icono..." oninput="filterIcons()">
+                    <div class="icon-picker-categories" id="icon-categories"></div>
+                    <div class="icon-picker-grid" id="icon-grid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Opciones ocultas (valores controlados por plantillas) -->
+        <input type="checkbox" id="opt-border" checked style="display:none">
+        <input type="checkbox" id="opt-shadow" checked style="display:none">
+        <input type="checkbox" id="opt-rounded" checked style="display:none">
+        <input type="checkbox" id="opt-underline" style="display:none">
+
+        <div class="btn-group">
+            <button class="btn-primary" onclick="copyHTML()">Copiar HTML</button>
+            <button class="btn-secondary" onclick="resetForm()">Limpiar</button>
+        </div>
+    </aside>
+
+    <!-- Area de vista previa -->
+    <div class="preview-area">
+
+        <!-- Preview -->
+        <div class="preview-box">
+            <div class="preview-header">
+                <h3>Vista previa</h3>
+                <div>
+                    <button class="tab-btn active" onclick="toggleBg(this, false)">Fondo blanco</button>
+                    <button class="tab-btn" onclick="toggleBg(this, true)">Fondo Moodle</button>
+                </div>
+            </div>
+            <div class="preview-content" id="preview"></div>
+        </div>
+
+        <!-- Jerarquia tipografica de referencia -->
+        <div class="preview-box">
+            <div class="preview-header">
+                <h3>Jerarquia tipografica ESCUNI</h3>
+                <span style="font-size:12px;color:var(--texto-sec)">Referencia visual</span>
+            </div>
+            <div style="padding:24px 32px;">
+                <div style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #e2e8f0;">
+                    <span style="font-size:11px;font-weight:600;color:#26B2DD;text-transform:uppercase;letter-spacing:1px;">H1</span>
+                    <div style="font-family:'Poppins',sans-serif;font-size:28px;font-weight:700;color:#26B2DD;margin-top:4px;">Titulo principal de pagina</div>
+                </div>
+                <div style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #e2e8f0;">
+                    <span style="font-size:11px;font-weight:600;color:#26B2DD;text-transform:uppercase;letter-spacing:1px;">H2</span>
+                    <div style="font-family:'Poppins',sans-serif;font-size:24px;font-weight:700;color:#3A445D;margin-top:4px;">Titulo de seccion</div>
+                </div>
+                <div style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #e2e8f0;">
+                    <span style="font-size:11px;font-weight:600;color:#26B2DD;text-transform:uppercase;letter-spacing:1px;">H3</span>
+                    <div style="font-family:'Poppins',sans-serif;font-size:20px;font-weight:600;color:#3A445D;margin-top:4px;">Subtema o apartado</div>
+                </div>
+                <div style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #e2e8f0;">
+                    <span style="font-size:11px;font-weight:600;color:#26B2DD;text-transform:uppercase;letter-spacing:1px;">H4</span>
+                    <div style="font-family:'Poppins',sans-serif;font-size:16px;font-weight:600;color:#3A445D;margin-top:4px;">Apartado menor</div>
+                </div>
+                <div>
+                    <span style="font-size:11px;font-weight:600;color:#26B2DD;text-transform:uppercase;letter-spacing:1px;">Body</span>
+                    <div style="font-family:'Poppins',sans-serif;font-size:15px;font-weight:400;color:#3A445D;margin-top:4px;line-height:1.7;">Texto de cuerpo con la tipografia Poppins Regular 400. Usado para parrafos, descripciones y contenido general de las etiquetas de Moodle.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Codigo -->
+        <div class="preview-box">
+            <div class="preview-header">
+                <h3>Codigo HTML para Moodle</h3>
+                <span style="font-size:12px;color:var(--texto-sec)">Pegar en editor HTML de la etiqueta</span>
+            </div>
+            <div class="code-toolbar">
+                <button class="copy-btn" onclick="copyHTML()">Copiar</button>
+            </div>
+            <div class="code-box">
+                <pre id="code-output"></pre>
+            </div>
+        </div>
+
+        <!-- Instrucciones -->
+        <div class="panel" style="background:var(--azul-claro);border-color:var(--azul-principal);">
+            <h3 style="font-size:14px;font-weight:600;color:var(--azul-oscuro);margin-bottom:8px;">Como usar en Moodle</h3>
+            <ol style="font-size:13px;color:var(--azul-oscuro);line-height:1.8;padding-left:20px;">
+                <li>En tu curso Moodle, activa la <strong>edicion</strong></li>
+                <li>Haz clic en <strong>"Anadir una actividad o recurso"</strong></li>
+                <li>Selecciona <strong>"Etiqueta"</strong> (o "Area de texto y medios")</li>
+                <li>En el editor, haz clic en el boton <strong>&lt;/&gt;</strong> (codigo HTML)</li>
+                <li><strong>Pega</strong> el codigo generado</li>
+                <li>Guarda y comprueba el resultado</li>
+            </ol>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast success" id="toast">Codigo HTML copiado al portapapeles</div>
+
+<script>
+    // ── Estado ──
+    const state = { template: 'banner' };
+    const $ = id => document.getElementById(id);
+
+    // ── Jerarquia tipografica ESCUNI ──
+    const headingStyles = {
+        h1: { tag: 'h1', size: '28px', weight: '700', defaultColor: '#26B2DD', label: 'H1' },
+        h2: { tag: 'h2', size: '24px', weight: '700', defaultColor: '#3A445D', label: 'H2' },
+        h3: { tag: 'h3', size: '20px', weight: '600', defaultColor: '#3A445D', label: 'H3' },
+        h4: { tag: 'h4', size: '16px', weight: '600', defaultColor: '#3A445D', label: 'H4' },
+        'p-big': { tag: 'p', size: '18px', weight: '500', defaultColor: '#3A445D', label: 'Texto' }
+    };
+
+    // ── Aplicar swatch a campo individual ──
+    function applySwatchTo(field, hex) {
+        setColorField(field, hex);
+        updatePreview();
+    }
+
+    // ── Sincronizar un campo de color (input hidden + hex text + dot) ──
+    function setColorField(field, hex) {
+        $('inp-' + field).value = hex;
+        $('hex-' + field).value = hex.toUpperCase();
+        $('dot-' + field).style.background = hex;
+
+        // Marcar swatch activo
+        const row = document.querySelector(`.color-swatches-row[data-target="${field}"]`);
+        if (row) {
+            row.querySelectorAll('.color-swatch-btn').forEach(btn => {
+                btn.classList.toggle('active-swatch', btn.style.backgroundColor === hexToRgbStr(hex));
+            });
+        }
+    }
+
+    // ── Input hex manual ──
+    function onHexInput(field) {
+        let val = $('hex-' + field).value.trim();
+        if (!val.startsWith('#')) val = '#' + val;
+        if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+            $('inp-' + field).value = val;
+            $('dot-' + field).style.background = val;
+
+            const row = document.querySelector(`.color-swatches-row[data-target="${field}"]`);
+            if (row) {
+                row.querySelectorAll('.color-swatch-btn').forEach(btn => {
+                    btn.classList.toggle('active-swatch', btn.style.backgroundColor === hexToRgbStr(val));
+                });
+            }
+            updatePreview();
+        }
+    }
+
+    // ── Selector nativo de color (dot click) ──
+    function onNativeColorPick(field) {
+        const hex = $('inp-' + field).value;
+        setColorField(field, hex);
+        updatePreview();
+    }
+
+    // ── Utilidad: hex a rgb string para comparar con style.backgroundColor ──
+    function hexToRgbStr(hex) {
+        const r = parseInt(hex.slice(1,3), 16);
+        const g = parseInt(hex.slice(3,5), 16);
+        const b = parseInt(hex.slice(5,7), 16);
+        return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    // ── Plantillas ──
+    const templates = {
+        banner: {
+            title: 'Tema 1 - Introduccion a la materia',
+            subtitle: 'Conceptos fundamentales y objetivos de aprendizaje',
+            content: '', icon: '📚', heading: 'h2',
+            bg: '#E8F6FB', accent: '#26B2DD', titleColor: '#3A445D', textColor: '#3A445D',
+            border: true, shadow: true, rounded: true, underline: false,
+            image: '', link: '', linkText: 'Ver mas'
+        },
+        info: {
+            title: 'Informacion importante',
+            subtitle: '',
+            content: 'Recuerda revisar el material antes de la proxima sesion presencial. Si tienes dudas, consulta el foro.',
+            icon: 'ℹ️', heading: 'h3',
+            bg: '#E8F6FB', accent: '#26B2DD', titleColor: '#3A445D', textColor: '#3A445D',
+            border: true, shadow: false, rounded: true, underline: false,
+            image: '', link: '', linkText: 'Ver mas'
+        },
+        alert: {
+            title: 'Aviso importante',
+            subtitle: '',
+            content: 'La fecha limite de entrega es el viernes 28 de febrero. No se aceptaran entregas fuera de plazo.',
+            icon: '⚠️', heading: 'h3',
+            bg: '#FFF5E5', accent: '#FFC56F', titleColor: '#3A445D', textColor: '#3A445D',
+            border: true, shadow: true, rounded: true, underline: false,
+            image: '', link: '', linkText: 'Ver mas'
+        },
+        divider: {
+            title: '', subtitle: '', content: '', icon: '', heading: 'h2',
+            bg: '#E8F6FB', accent: '#26B2DD', titleColor: '#3A445D', textColor: '#3A445D',
+            border: false, shadow: false, rounded: false, underline: false,
+            image: '', link: '', linkText: 'Ver mas'
+        },
+        card: {
+            title: 'Recursos de la unidad',
+            subtitle: 'Material complementario',
+            content: 'En esta seccion encontraras las presentaciones, lecturas recomendadas y videos de apoyo para la unidad.',
+            icon: '📋', heading: 'h2',
+            bg: '#FFFFFF', accent: '#26B2DD', titleColor: '#3A445D', textColor: '#3A445D',
+            border: true, shadow: true, rounded: true, underline: true,
+            image: '', link: '', linkText: 'Acceder a recursos'
+        },
+        highlight: {
+            title: 'Dato clave',
+            subtitle: '',
+            content: 'El examen final representa el 60% de la calificacion. Revisa los criterios de evaluacion en la guia docente.',
+            icon: '✨', heading: 'h3',
+            bg: '#E8FDF5', accent: '#1EF0A3', titleColor: '#3A445D', textColor: '#3A445D',
+            border: true, shadow: true, rounded: true, underline: false,
+            image: '', link: '', linkText: 'Ver mas'
+        },
+        steps: {
+            title: 'Actividades de la semana',
+            subtitle: '',
+            content: '1. Leer el capitulo 3 del manual\n2. Ver el video explicativo\n3. Realizar la actividad practica\n4. Participar en el foro de debate',
+            icon: '📌', heading: 'h3',
+            bg: '#F5EAF5', accent: '#B47EB3', titleColor: '#3A445D', textColor: '#3A445D',
+            border: true, shadow: false, rounded: true, underline: false,
+            image: '', link: '', linkText: 'Ver mas'
+        },
+        cta: {
+            title: 'Accede al aula virtual',
+            subtitle: 'Sesion en directo',
+            content: 'La clase se realizara por videoconferencia. Haz clic en el enlace para unirte.',
+            icon: '🔗', heading: 'h2',
+            bg: '#3A445D', accent: '#26B2DD', titleColor: '#FFFFFF', textColor: '#E8F6FB',
+            border: false, shadow: true, rounded: true, underline: false,
+            image: '', link: 'https://meet.google.com', linkText: 'Unirse a la sesion'
+        }
+    };
+
+    // ── Aplicar plantilla ──
+    function applyTemplate(name) {
+        state.template = name;
+        const t = templates[name];
+
+        $('inp-title').value = t.title;
+        $('inp-subtitle').value = t.subtitle;
+        $('inp-content').value = t.content;
+        $('inp-icon').value = t.icon;
+        $('inp-heading').value = t.heading;
+        setColorField('bg', t.bg);
+        setColorField('accent', t.accent);
+        setColorField('title-color', t.titleColor);
+        setColorField('text-color', t.textColor);
+        $('opt-border').checked = t.border;
+        $('opt-shadow').checked = t.shadow;
+        $('opt-rounded').checked = t.rounded;
+        $('opt-underline').checked = t.underline;
+        $('inp-image').value = t.image;
+        $('inp-link').value = t.link;
+        $('inp-link-text').value = t.linkText;
+
+        document.querySelectorAll('.template-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('tpl-' + name)?.classList.add('active');
+
+        // Actualizar display del icon picker
+        updateIconDisplay();
+
+        updatePreview();
+    }
+
+    // ── Sincronizar display del icon picker ──
+    function updateIconDisplay() {
+        const icon = $('inp-icon').value;
+        if (icon) {
+            $('icon-display').textContent = icon;
+            $('icon-label').textContent = 'Cambiar icono';
+            $('icon-label').classList.add('has-value');
+        } else {
+            $('icon-display').textContent = '—';
+            $('icon-label').textContent = 'Seleccionar icono...';
+            $('icon-label').classList.remove('has-value');
+        }
+    }
+
+    // ── Generar HTML ──
+    function generateHTML() {
+        const title = $('inp-title').value.trim();
+        const subtitle = $('inp-subtitle').value.trim();
+        const content = $('inp-content').value.trim();
+        const icon = $('inp-icon').value.trim();
+        const headingKey = $('inp-heading').value;
+        const bg = $('inp-bg').value;
+        const accent = $('inp-accent').value;
+        const titleColor = $('inp-title-color').value;
+        const textColor = $('inp-text-color').value;
+        const hasBorder = $('opt-border').checked;
+        const hasShadow = $('opt-shadow').checked;
+        const hasRounded = $('opt-rounded').checked;
+        const hasUnderline = $('opt-underline').checked;
+        const image = $('inp-image').value.trim();
+        const link = $('inp-link').value.trim();
+        const linkText = $('inp-link-text').value.trim() || 'Ver mas';
+        const hs = headingStyles[headingKey];
+
+        // Separador
+        if (state.template === 'divider' && !title && !content) {
+            return `<div style="margin:20px 0;padding:0;text-align:center;">\n  <hr style="border:none;border-top:3px solid ${accent};width:80%;margin:0 auto;">\n</div>`;
+        }
+
+        // Contenedor
+        let cs = `font-family:'Poppins',Calibri,Arial,sans-serif;`;
+        cs += `background:${bg};`;
+        cs += `padding:20px 24px;`;
+        if (hasBorder) cs += `border-left:4px solid ${accent};`;
+        if (hasRounded) cs += `border-radius:12px;`;
+        if (hasShadow) cs += `box-shadow:0 2px 8px rgba(0,0,0,0.08);`;
+        cs += `margin:12px 0;`;
+
+        let html = `<div style="${cs}">`;
+
+        // Titulo con jerarquia
+        if (title) {
+            const iconStr = icon ? `<span style="margin-right:8px;">${icon}</span>` : '';
+            let titleStyle = `margin:0 0 ${subtitle || content || image ? '8' : '0'}px 0;`;
+            titleStyle += `font-size:${hs.size};font-weight:${hs.weight};`;
+            titleStyle += `color:${titleColor};`;
+            titleStyle += `font-family:'Poppins',Calibri,Arial,sans-serif;`;
+            if (hasUnderline) {
+                titleStyle += `padding-bottom:8px;border-bottom:2px solid ${accent};`;
+            }
+            html += `\n  <${hs.tag} style="${titleStyle}">${iconStr}${escapeHTML(title)}</${hs.tag}>`;
+        }
+
+        // Subtitulo
+        if (subtitle) {
+            html += `\n  <p style="margin:0 0 ${content || image ? '12' : '0'}px 0;font-size:14px;font-weight:500;color:${textColor};opacity:0.75;font-family:'Poppins',Calibri,Arial,sans-serif;">${escapeHTML(subtitle)}</p>`;
+        }
+
+        // Imagen
+        if (image && isSafeURL(image)) {
+            const altText = title ? escapeAttr(title) : 'Imagen ilustrativa';
+            html += `\n  <div style="margin:12px 0;text-align:center;">`;
+            html += `\n    <img src="${escapeAttr(image)}" alt="${altText}" style="max-width:100%;height:auto;border-radius:8px;">`;
+            html += `\n  </div>`;
+        }
+
+        // Contenido
+        if (content) {
+            const lines = content.split('\n').filter(l => l.trim());
+            const isList = lines.length > 1 && lines.every(l => /^\d+[\.\)]\s/.test(l.trim()) || /^[-*]\s/.test(l.trim()));
+
+            if (isList) {
+                const isOrdered = lines.every(l => /^\d+[\.\)]\s/.test(l.trim()));
+                const tag = isOrdered ? 'ol' : 'ul';
+                html += `\n  <${tag} style="margin:8px 0 0 0;padding-left:24px;color:${textColor};font-size:15px;line-height:1.8;font-family:'Poppins',Calibri,Arial,sans-serif;">`;
+                lines.forEach(line => {
+                    const text = line.replace(/^\d+[\.\)]\s*/, '').replace(/^[-*]\s*/, '');
+                    html += `\n    <li style="margin-bottom:4px;">${escapeHTML(text)}</li>`;
+                });
+                html += `\n  </${tag}>`;
+            } else {
+                html += `\n  <p style="margin:8px 0 0 0;font-size:15px;line-height:1.7;color:${textColor};font-family:'Poppins',Calibri,Arial,sans-serif;">${escapeHTML(content).replace(/\n/g, '<br>')}</p>`;
+            }
+        }
+
+        // Enlace CTA
+        if (link && isSafeURL(link)) {
+            html += `\n  <div style="margin-top:16px;">`;
+            html += `\n    <a href="${escapeAttr(link)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:10px 24px;background:${accent};color:#fff;text-decoration:none;border-radius:8px;font-size:14px;font-weight:500;font-family:'Poppins',Calibri,Arial,sans-serif;">${escapeHTML(linkText)}</a>`;
+            html += `\n  </div>`;
+        }
+
+        html += `\n</div>`;
+        return html;
+    }
+
+    // ── Actualizar preview ──
+    function updatePreview() {
+        const html = generateHTML();
+        const isDivider = state.template === 'divider' && !$('inp-title').value.trim() && !$('inp-content').value.trim();
+        if (isDivider) {
+            const accent = $('inp-accent').value;
+            $('preview').innerHTML =
+                `<div style="width:100%;font-family:'Poppins',Calibri,Arial,sans-serif;">` +
+                `<div style="padding:16px 24px;background:#f5f5f5;border-radius:8px 8px 0 0;color:#64748b;font-size:13px;text-align:center;opacity:0.6;">` +
+                `<span style="font-size:16px;">📄</span> Contenido de la seccion anterior</div>` +
+                html +
+                `<div style="padding:16px 24px;background:#f5f5f5;border-radius:0 0 8px 8px;color:#64748b;font-size:13px;text-align:center;opacity:0.6;">` +
+                `<span style="font-size:16px;">📄</span> Contenido de la siguiente seccion</div>` +
+                `</div>`;
+        } else {
+            $('preview').innerHTML = html;
+        }
+        $('code-output').textContent = html;
+        updateHeadingPreview();
+    }
+
+    // ── Preview de jerarquia ──
+    function updateHeadingPreview() {
+        const key = $('inp-heading').value;
+        const hs = headingStyles[key];
+        const titleColor = $('inp-title-color').value;
+        let warning = '';
+        if (key === 'h1') {
+            warning = '<div style="margin-top:8px;padding:8px 12px;background:#FFF5E5;border:1px solid #FFC56F;border-radius:6px;font-size:12px;color:#3A445D;line-height:1.5;">⚠️ <strong>No recomendado:</strong> Moodle ya usa H1 para el nombre del curso. Usar otro H1 rompe la jerarquia semantica y la accesibilidad. Usa H2 o inferior.</div>';
+        }
+        $('heading-preview').innerHTML = `<${hs.tag} style="margin:0;font-size:${hs.size};font-weight:${hs.weight};color:${titleColor};font-family:'Poppins',Calibri,Arial,sans-serif;">${hs.label} — Ejemplo de titulo</${hs.tag}>${warning}`;
+    }
+
+    // ── Copiar HTML ──
+    function copyHTML() {
+        const html = generateHTML();
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(html).then(() => {
+                onCopySuccess();
+            }).catch(() => {
+                fallbackCopy(html);
+            });
+        } else {
+            fallbackCopy(html);
+        }
+    }
+
+    function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+            document.execCommand('copy');
+            onCopySuccess();
+        } catch (e) {
+            showToast('Error al copiar. Usa Ctrl+C manualmente.');
+        }
+        document.body.removeChild(ta);
+    }
+
+    function onCopySuccess() {
+        showToast('Codigo HTML copiado al portapapeles');
+        document.querySelectorAll('.copy-btn').forEach(b => {
+            b.textContent = 'Copiado!';
+            b.classList.add('copied');
+            setTimeout(() => { b.textContent = 'Copiar'; b.classList.remove('copied'); }, 2000);
+        });
+    }
+
+    // ── Toast ──
+    function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    // ── Toggle fondo ──
+    function toggleBg(btn, moodle) {
+        $('preview').classList.toggle('moodle-bg', moodle);
+        btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    // ── Reset ──
+    function resetForm() {
+        state.template = 'banner';
+        $('inp-title').value = '';
+        $('inp-subtitle').value = '';
+        $('inp-content').value = '';
+        $('inp-icon').value = '';
+        $('inp-heading').value = 'h2';
+        $('inp-image').value = '';
+        $('inp-link').value = '';
+        $('inp-link-text').value = 'Ver mas';
+        setColorField('bg', '#E8F6FB');
+        setColorField('accent', '#26B2DD');
+        setColorField('title-color', '#3A445D');
+        setColorField('text-color', '#3A445D');
+        $('opt-border').checked = true;
+        $('opt-shadow').checked = true;
+        $('opt-rounded').checked = true;
+        $('opt-underline').checked = false;
+        document.querySelectorAll('.template-btn').forEach(b => b.classList.remove('active'));
+        updateIconDisplay();
+        updatePreview();
+    }
+
+    // ── Escape HTML ──
+    function escapeHTML(str) {
+        const d = document.createElement('div');
+        d.textContent = str;
+        return d.innerHTML;
+    }
+
+    // ── Escape para atributos HTML (src, href) ──
+    function escapeAttr(str) {
+        return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // ── Validar URL segura ──
+    function isSafeURL(url) {
+        if (!url || !url.trim()) return false;
+        return /^https?:\/\//i.test(url.trim());
+    }
+
+    // ── Selector de iconos ──
+    const iconCategories = {
+        'Educacion': {
+            icon: '📚',
+            items: ['📚','📖','📝','📓','📒','📕','📗','📘','📙','📔','✏️','🖊️','🖋️','📐','📏','🎓','🏫','👨‍🏫','👩‍🏫','👨‍🎓','👩‍🎓','🧑‍🎓','📎','📌','📍','🗂️','📂','📁','🗃️','🔖','🏅','🎯']
+        },
+        'Comunicacion': {
+            icon: '💬',
+            items: ['💬','💭','📢','📣','🔔','🔕','📧','✉️','📩','📨','📫','📬','🗣️','👥','🤝','📞','📱','💻','🖥️','🌐','🔗','📡']
+        },
+        'Estado': {
+            icon: '✅',
+            items: ['✅','❌','⚠️','ℹ️','❓','❗','🔴','🟠','🟡','🟢','🔵','🟣','⭐','💡','🔥','✨','💯','🎉','🏆','👍','👎','⏰','📅','🗓️','⏳','🕐']
+        },
+        'Ciencia': {
+            icon: '🔬',
+            items: ['🔬','🧪','🧬','⚗️','🔭','🧮','📊','📈','📉','🗺️','🌍','🌎','🌏','🧲','⚙️','🔧','🔩','💊','🩺','🧠','🫀','🦴','🌡️','🔋']
+        },
+        'Arte': {
+            icon: '🎨',
+            items: ['🎨','🎭','🎬','🎵','🎶','🎹','🎸','🎻','🎺','🎷','🥁','🎤','📷','📸','📹','🎥','🖼️','🖌️','🖍️','✂️','📐','🎪']
+        },
+        'Deporte': {
+            icon: '⚽',
+            items: ['⚽','🏀','🏈','⚾','🎾','🏐','🏉','🏓','🏸','🥊','🤸','🏊','🚴','🧘','🤾','⛹️','🏃','🚶','🧗','🏋️','🤺','⛷️']
+        },
+        'Naturaleza': {
+            icon: '🌱',
+            items: ['🌱','🌿','🍀','🌳','🌲','🌴','🌸','🌺','🌻','🌹','🍂','🍁','🌊','☀️','🌙','⭐','🌈','☁️','🌧️','❄️','🦋','🐝','🐦','🌾']
+        },
+        'Objetos': {
+            icon: '🔑',
+            items: ['🔑','🗝️','🔒','🔓','🛡️','📦','🎁','🧰','🔍','🔎','💰','🪙','📋','🗒️','🧾','📜','🏷️','💼','🎒','🧳','🪪','📑','🗑️','♻️']
+        },
+        'Flechas': {
+            icon: '➡️',
+            items: ['➡️','⬅️','⬆️','⬇️','↗️','↘️','↙️','↖️','↕️','↔️','🔄','🔃','▶️','◀️','🔼','🔽','⏩','⏪','⏫','⏬','➕','➖','➗','✖️']
+        }
+    };
+
+    // ── Palabras clave por emoji para busqueda ──
+    const iconKeywords = {
+        '📚':'libro libros biblioteca leer lectura','📖':'libro abierto leer lectura','📝':'nota escribir apunte examen','📓':'cuaderno libreta','📒':'cuaderno libreta','📕':'libro rojo','📗':'libro verde','📘':'libro azul','📙':'libro naranja','📔':'cuaderno decorado',
+        '✏️':'lapiz escribir','🖊️':'boligrafo escribir','🖋️':'pluma escribir','📐':'escuadra regla geometria','📏':'regla medir','🎓':'graduacion titulo diploma','🏫':'escuela colegio centro','👨‍🏫':'profesor maestro docente','👩‍🏫':'profesora maestra docente',
+        '👨‍🎓':'estudiante alumno','👩‍🎓':'estudiante alumna','🧑‍🎓':'estudiante alumno','📎':'clip sujetar','📌':'chincheta fijar','📍':'ubicacion lugar','🗂️':'carpeta archivo organizar','📂':'carpeta abierta','📁':'carpeta','🗃️':'archivador','🔖':'marcador marca','🏅':'medalla premio','🎯':'diana objetivo meta',
+        '💬':'comentario chat hablar mensaje','💭':'pensar idea burbuja','📢':'megafono anuncio','📣':'altavoz anuncio','🔔':'campana notificacion alerta aviso','🔕':'silencio mute','📧':'email correo','✉️':'carta correo email','📩':'correo recibido','📨':'correo entrante',
+        '📫':'buzon correo','📬':'buzon lleno','🗣️':'hablar voz persona','👥':'grupo personas equipo','🤝':'acuerdo colaboracion','📞':'telefono llamar','📱':'movil celular','💻':'portatil ordenador computador','🖥️':'monitor pantalla escritorio','🌐':'internet web global','🔗':'enlace link url','📡':'antena señal',
+        '✅':'correcto bien hecho ok si','❌':'error mal no incorrecto','⚠️':'aviso alerta cuidado atencion peligro','ℹ️':'informacion info','❓':'pregunta duda','❗':'importante exclamacion','🔴':'rojo circulo','🟠':'naranja circulo','🟡':'amarillo circulo','🟢':'verde circulo','🔵':'azul circulo','🟣':'morado circulo',
+        '⭐':'estrella favorito destacado','💡':'idea bombilla luz','🔥':'fuego trending popular','✨':'brillo destacado especial','💯':'perfecto cien puntos','🎉':'fiesta celebrar','🏆':'trofeo ganador premio','👍':'bien pulgar arriba','👎':'mal pulgar abajo','⏰':'reloj alarma hora tiempo','📅':'calendario fecha dia','🗓️':'calendario planificacion','⏳':'reloj arena tiempo espera','🕐':'reloj hora',
+        '🔬':'microscopio ciencia laboratorio','🧪':'tubo ensayo quimica laboratorio','🧬':'adn genetica biologia','⚗️':'alambique quimica','🔭':'telescopio astronomia','🧮':'abaco matematicas calcular','📊':'grafico estadistica datos barras','📈':'grafico subir crecer','📉':'grafico bajar descender',
+        '🗺️':'mapa mundo','🌍':'tierra mundo europa africa','🌎':'tierra mundo america','🌏':'tierra mundo asia','🧲':'iman magnetismo fisica','⚙️':'engranaje configuracion ajustes','🔧':'llave herramienta','🔩':'tornillo','💊':'pastilla medicina','🩺':'estetoscopio medico','🧠':'cerebro mente pensar','🫀':'corazon organo','🦴':'hueso esqueleto','🌡️':'termometro temperatura','🔋':'bateria energia',
+        '🎨':'arte pintura paleta color','🎭':'teatro mascara drama','🎬':'cine pelicula accion','🎵':'musica nota','🎶':'musica notas melodia','🎹':'piano teclado musica','🎸':'guitarra musica','🎻':'violin musica','🎺':'trompeta musica','🎷':'saxofon musica','🥁':'tambor bateria musica','🎤':'microfono cantar',
+        '📷':'camara foto','📸':'camara foto flash','📹':'camara video grabar','🎥':'camara cine','🖼️':'cuadro imagen marco','🖌️':'pincel pintar','🖍️':'cera crayon pintar','✂️':'tijeras cortar','🎪':'circo carpa',
+        '⚽':'futbol balon deporte','🏀':'baloncesto basket deporte','🏈':'futbol americano deporte','⚾':'beisbol deporte','🎾':'tenis deporte','🏐':'voleibol deporte','🏉':'rugby deporte','🏓':'ping pong tenis mesa','🏸':'badminton deporte','🥊':'boxeo deporte',
+        '🤸':'gimnasia deporte','🏊':'natacion nadar deporte','🚴':'ciclismo bicicleta deporte','🧘':'yoga meditacion','🤾':'balonmano deporte','⛹️':'baloncesto deporte','🏃':'correr deporte','🚶':'caminar andar','🧗':'escalar deporte','🏋️':'pesas gimnasio deporte','🤺':'esgrima deporte','⛷️':'esqui nieve deporte',
+        '🌱':'planta crecer brote','🌿':'hierba planta','🍀':'trebol suerte','🌳':'arbol naturaleza','🌲':'pino arbol','🌴':'palmera tropical','🌸':'flor cerezo','🌺':'flor hibisco','🌻':'girasol flor','🌹':'rosa flor','🍂':'hoja otoño','🍁':'hoja arce otoño',
+        '🌊':'ola mar agua','☀️':'sol calor verano','🌙':'luna noche','🌈':'arcoiris colores','☁️':'nube cielo','🌧️':'lluvia nube','❄️':'nieve frio invierno','🦋':'mariposa insecto','🐝':'abeja insecto miel','🐦':'pajaro ave','🌾':'trigo cereal campo',
+        '🔑':'llave clave acceso','🗝️':'llave antigua','🔒':'candado cerrado seguridad','🔓':'candado abierto','🛡️':'escudo proteccion seguridad','📦':'caja paquete envio','🎁':'regalo presente','🧰':'caja herramientas','🔍':'lupa buscar','🔎':'lupa buscar derecha',
+        '💰':'dinero bolsa','🪙':'moneda dinero','📋':'portapapeles lista','🗒️':'bloc notas','🧾':'recibo factura','📜':'pergamino documento','🏷️':'etiqueta precio','💼':'maletin trabajo negocio','🎒':'mochila escuela','🧳':'maleta viaje','🪪':'identificacion carnet','📑':'separador pestañas','🗑️':'papelera borrar eliminar','♻️':'reciclar reutilizar',
+        '➡️':'derecha flecha siguiente','⬅️':'izquierda flecha anterior','⬆️':'arriba flecha subir','⬇️':'abajo flecha bajar','↗️':'diagonal arriba derecha','↘️':'diagonal abajo derecha','↙️':'diagonal abajo izquierda','↖️':'diagonal arriba izquierda','↕️':'vertical arriba abajo','↔️':'horizontal izquierda derecha',
+        '🔄':'actualizar recargar','🔃':'actualizar rotar','▶️':'play reproducir','◀️':'atras retroceder','🔼':'subir arriba','🔽':'bajar abajo','⏩':'avanzar rapido','⏪':'retroceder rapido','⏫':'subir rapido','⏬':'bajar rapido','➕':'mas sumar añadir','➖':'menos restar quitar','➗':'dividir division','✖️':'multiplicar por'
+    };
+
+    let currentIconCategory = 'all';
+
+    function buildIconPicker() {
+        const catContainer = $('icon-categories');
+        // Boton "Todos"
+        let catHTML = '<button class="icon-cat-btn active" data-cat="all" onclick="selectIconCategory(\'all\', this)" title="Todos">🔤</button>';
+        for (const [name, cat] of Object.entries(iconCategories)) {
+            catHTML += `<button class="icon-cat-btn" data-cat="${name}" onclick="selectIconCategory('${name}', this)" title="${name}">${cat.icon}</button>`;
+        }
+        catContainer.innerHTML = catHTML;
+        renderIconGrid('all');
+    }
+
+    function renderIconGrid(category) {
+        const grid = $('icon-grid');
+        let html = '';
+        const entries = category === 'all' ? Object.entries(iconCategories) : [[category, iconCategories[category]]];
+
+        for (const [name, cat] of entries) {
+            if (category === 'all') {
+                html += `<div class="cat-label">${name}</div>`;
+            }
+            for (const icon of cat.items) {
+                html += `<button class="icon-option" onclick="selectIcon('${icon}')" title="${name}">${icon}</button>`;
+            }
+        }
+
+        grid.innerHTML = html || '<div style="grid-column:1/-1;padding:16px;text-align:center;color:var(--texto-sec);font-size:13px;">Sin resultados</div>';
+    }
+
+    function selectIconCategory(cat, btn) {
+        currentIconCategory = cat;
+        document.querySelectorAll('.icon-cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderIconGrid(cat);
+    }
+
+    function filterIcons() {
+        const q = $('icon-search').value.trim().toLowerCase();
+        if (!q) {
+            renderIconGrid(currentIconCategory);
+            return;
+        }
+
+        const grid = $('icon-grid');
+        let html = '';
+        const seen = new Set();
+
+        for (const [name, cat] of Object.entries(iconCategories)) {
+            const matched = [];
+            for (const icon of cat.items) {
+                if (seen.has(icon)) continue;
+                const kw = (iconKeywords[icon] || '') + ' ' + name.toLowerCase();
+                if (kw.includes(q)) {
+                    matched.push(icon);
+                    seen.add(icon);
+                }
+            }
+            if (matched.length > 0) {
+                html += `<div class="cat-label">${name}</div>`;
+                for (const icon of matched) {
+                    html += `<button class="icon-option" onclick="selectIcon('${icon}')">${icon}</button>`;
+                }
+            }
+        }
+
+        grid.innerHTML = html || '<div style="grid-column:1/-1;padding:16px;text-align:center;color:var(--texto-sec);font-size:13px;">Sin resultados. Prueba: libro, aviso, musica, deporte...</div>';
+    }
+
+    function selectIcon(icon) {
+        $('inp-icon').value = icon;
+        $('icon-display').textContent = icon;
+        $('icon-label').textContent = 'Cambiar icono';
+        $('icon-label').classList.add('has-value');
+        closeIconPicker();
+        updatePreview();
+    }
+
+    function clearIcon(e) {
+        e.stopPropagation();
+        $('inp-icon').value = '';
+        $('icon-display').textContent = '—';
+        $('icon-label').textContent = 'Seleccionar icono...';
+        $('icon-label').classList.remove('has-value');
+        closeIconPicker();
+        updatePreview();
+    }
+
+    function toggleIconPicker() {
+        const dd = $('icon-dropdown');
+        const trigger = document.querySelector('.icon-picker-trigger');
+        const isOpen = dd.classList.contains('open');
+        if (isOpen) {
+            closeIconPicker();
+        } else {
+            dd.classList.add('open');
+            trigger.classList.add('open');
+            $('icon-search').value = '';
+            renderIconGrid(currentIconCategory);
+            setTimeout(() => $('icon-search').focus(), 50);
+        }
+    }
+
+    function closeIconPicker() {
+        $('icon-dropdown').classList.remove('open');
+        document.querySelector('.icon-picker-trigger').classList.remove('open');
+    }
+
+    // Cerrar al hacer clic fuera
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('#icon-picker')) {
+            closeIconPicker();
+        }
+    });
+
+    // Construir picker
+    buildIconPicker();
+
+    // ── Init ──
+    applyTemplate('banner');
+</script>
+
+</body>
+</html>
